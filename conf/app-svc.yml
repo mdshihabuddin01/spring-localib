@@ -4,7 +4,7 @@ metadata:
   name: app-service
 spec:
   selector:
-    app: post-app
+    app: spring-app
   ports:
     - protocol: TCP
       port: 8080

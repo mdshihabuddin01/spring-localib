@@ -1,19 +1,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: post-app-deployment
+  name: app-deployment
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: post-app
+      app: spring-app
   template:
     metadata:
       labels:
-        app: post-app
+        app: spring-app
     spec:
       containers:
-        - name: post-app
+        - name: spring-app
           image: mdshihabuddin/locallibrary:TAG
           ports:
             - containerPort: 7000

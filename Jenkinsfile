@@ -14,17 +14,17 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                git branch: 'br1', credentialsId: 'git-credential', url: 'https://github.com/mdshihabuddin10/pro-spring1'
+                git branch: 'main', credentialsId: 'git-credential', url: 'https://github.com/mdshihabuddin01/spring'
             }
         }
 
         stage('Vault') {
             steps {
-                withVault(configuration: [timeout: 60, vaultCredentialId: 'vault1', vaultUrl: 'http://192.168.0.168:8200'], vaultSecrets: [[path: 'kv/hello', secretValues: [[isRequired: false, vaultKey: 'springdbuser'], [isRequired: false, vaultKey: 'springdbpass'], [isRequired: false, vaultKey: 'kubconstring']]]]) {
+                withVault(configuration: [timeout: 60, vaultCredentialId: 'vault1', vaultUrl: 'http://192.168.0.168:8200'], vaultSecrets: [[path: 'kv/hello', secretValues: [[isRequired: false, vaultKey: 'springdbuser'], [isRequired: false, vaultKey: 'springdbpass'], [isRequired: false, vaultKey: 'springdbhost']]]]) {
                     // some block
                     sh "sed -i 's|MYCON|${kubconstring}|g' src/main/resources/application.properties"
                     sh "sed -i 's/MYDBUSER/${springdbuser}/g' src/main/resources/application.properties"
-                    sh "sed -i 's/MYDBPASS/${springdbpass}/g' src/main/resources/application.properties"
+                    sh "sed -i 's/MYDBPASS/${springdbhost}/g' src/main/resources/application.properties"
                 }
             }
         }
@@ -44,12 +44,12 @@ pipeline {
 
         stage('SonarQube Scan') {
             steps {
-                withSonarQubeEnv(installationName: 'sona1') {
+                withSonarQubeEnv(installationName: 'sonarscanner') {
                     // Configure the SonarQube analysis properties
                     script {
                         def scannerHome = tool 'SonarScanner'
                         //sh "${scannerHome}/bin/sonar-scanner"
-                        sh "mvn clean verify sonar:sonar -Dsonar.projectKey=pro-spring1 -Dsonar.projectName='pro-spring1'"
+                        sh "mvn clean verify sonar:sonar -Dsonar.projectKey=spring -Dsonar.projectName='spring'"
     }
   }
 }
@@ -68,7 +68,7 @@ pipeline {
         stage('Trivy Scan') {
             steps {
                 script {
-                    sh "sudo /home/shi/tools/trivy1/trivy image ${DOCKER_IMAGE_NAME}:${DOCKER_IMAGE_TAG}"
+                    sh "sudo /home/shi/tools/trivy-scanner/trivy image ${DOCKER_IMAGE_NAME}:${DOCKER_IMAGE_TAG}"
                 }
             }
         }
@@ -76,7 +76,7 @@ pipeline {
         stage('Push Docker Image') {
             steps {
                 script {
-                        withDockerRegistry(credentialsId: 'docker-cred') {
+                        withDockerRegistry(credentialsId: 'docker-credential') {
                             dockerImage.push(DOCKER_IMAGE_TAG)
                         }
                 }
